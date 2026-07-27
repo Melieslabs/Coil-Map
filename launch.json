@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "CoilMap",
+        "request": "launch",
+        "type": "dart",
+        "program": "lib/main.dart",
+        "args": [
+          "--dart-define=SUPABASE_URL=https://ivhfilrabpzjcvtvqhid.supabase.co",
+          "--dart-define=SUPABASE_ANON_KEY=sb_publishable_MIR2CNGj16RtehhyFsVaUQ_wRnzjZ4E"
+        ]
+      }
+    ]
+  }
