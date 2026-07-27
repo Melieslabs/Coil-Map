@@ -31,3 +31,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # shorebird.yaml must stay listed here — Shorebird's code-push updater
+  # reads app_id from it at runtime. `shorebird init`/`create` normally
+  # add this line automatically; it's pinned here so it isn't dropped if
+  # pubspec.yaml gets rewritten wholesale later.
+  assets:
+    - shorebird.yaml
