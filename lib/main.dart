@@ -1,6 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/router/app_router.dart';
@@ -8,21 +8,9 @@ import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-
-  debugPrint('SUPABASE_URL="$supabaseUrl" (length ${supabaseUrl.length})');
-  debugPrint('SUPABASE_ANON_KEY length: ${supabaseAnonKey.length}');
-  assert(supabaseUrl.isNotEmpty,
-      'SUPABASE_URL is empty — run with --dart-define=SUPABASE_URL=... '
-      '(check your launch.json args if running via IDE Run/F5).');
-  assert(supabaseAnonKey.isNotEmpty,
-      'SUPABASE_ANON_KEY is empty — same fix as above.');
-
   await Supabase.initialize(
-    url: supabaseUrl,
-    publishableKey: supabaseAnonKey,
+    url: 'https://ivhfilrabpzjcvtvqhid.supabase.co',
+    publishableKey: 'sb_publishable_MIR2CNGj16RtehhyFsVaUQ_wRnzjZ4E',
   );
 
   runApp(const ProviderScope(child: CoilMapApp()));
@@ -38,7 +26,14 @@ class CoilMapApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'CoilMap',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.dark.copyWith(
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          },
+        ),
+      ),
       routerConfig: router,
     );
   }

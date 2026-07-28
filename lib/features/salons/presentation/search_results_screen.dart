@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/salon_repository.dart';
 import 'home_screen.dart' show categories;
+import '../../../widgets/animated_entry.dart';
 
 final searchParamsProvider =
     StateProvider<SalonSearchParams>((ref) => const SalonSearchParams());
@@ -96,14 +97,21 @@ class _SearchResultsScreenState extends ConsumerState<SearchResultsScreen> {
                       separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, i) {
                         final s = salons[i];
-                        return ListTile(
-                          tileColor: AppColors.surface,
-                          shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppRadius.card)),
-                          title: Text(s.name),
-                          subtitle: Text('${s.locationLabel} · ★ ${s.rating}'),
-                          onTap: () => context.push('/salon/${s.id}'),
+                        return AnimatedEntry(
+                          // Cap the stagger so a long results list doesn't
+                          // take forever to finish animating in.
+                          delay: Duration(
+                              milliseconds: 40 * (i > 8 ? 8 : i)),
+                          child: ListTile(
+                            tileColor: AppColors.surface,
+                            shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.card)),
+                            title: Text(s.name),
+                            subtitle:
+                                Text('${s.locationLabel} · ★ ${s.rating}'),
+                            onTap: () => context.push('/salon/${s.id}'),
+                          ),
                         );
                       },
                     ),

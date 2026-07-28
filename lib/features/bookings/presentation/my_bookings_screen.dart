@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../data/booking_repository.dart';
 import '../domain/booking.dart';
 import '../../../widgets/floating_nav.dart';
+import '../../../widgets/animated_entry.dart';
 
 class MyBookingsScreen extends ConsumerWidget {
   const MyBookingsScreen({super.key});
@@ -15,39 +17,68 @@ class MyBookingsScreen extends ConsumerWidget {
     final bookings = ref.watch(myBookingsProvider);
     final now = DateTime.now();
 
-    return ConsumerScaffold(
+    return Scaffold(
       appBar: AppBar(title: const Text('My Bookings')),
-      currentIndex: 1,
-      body: bookings.when(
-        data: (list) {
-          final upcoming = list.where((b) => !b.date.isBefore(now)).toList();
-          final past = list.where((b) => b.date.isBefore(now)).toList();
-          return ListView(
-            padding: EdgeInsets.fromLTRB(
-                16, 16, 16, kFloatingNavHeight + kFloatingNavBottomMargin + 24),
-            children: [
-              const Text('Upcoming',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              if (upcoming.isEmpty)
-                const Text('No upcoming bookings.',
-                    style: TextStyle(color: AppColors.textMuted)),
-              ...upcoming.map((b) => _BookingTile(booking: b)),
-              const SizedBox(height: 24),
-              const Text('Past',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              if (past.isEmpty)
-                const Text('No past bookings.',
-                    style: TextStyle(color: AppColors.textMuted)),
-              ...past.map((b) => _BookingTile(booking: b)),
-            ],
-          );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Failed to load bookings: $e')),
+      body: RefreshIndicator(
+        onRefresh: () async =>
+              ref.invalidate(myBookingsProvider),
+        child: bookings.when(
+          data: (list) {
+            final upcoming = list.where((b) => !b.date.isBefore(now)).toList();
+            final past = list.where((b) => b.date.isBefore(now)).toList();
+            var i = 0;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(
+                  16, 16, 16, kFloatingNavHeight + kFloatingNavBottomMargin + 24),
+              children: [
+                const _SectionLabel('Upcoming'),
+                const SizedBox(height: 10),
+                if (upcoming.isEmpty)
+                  const _EmptyState(text: 'No upcoming bookings.')
+                else
+                  ...upcoming.map((b) => AnimatedEntry(
+                        delay: Duration(milliseconds: 50 * (i++).clamp(0, 8)),
+                        child: _BookingTile(booking: b),
+                      )),
+                const SizedBox(height: 28),
+                const _SectionLabel('Past'),
+                const SizedBox(height: 10),
+                if (past.isEmpty)
+                  const _EmptyState(text: 'No past bookings.')
+                else
+                  ...past.map((b) => AnimatedEntry(
+                        delay: Duration(milliseconds: 50 * (i++).clamp(0, 8)),
+                        child: _BookingTile(booking: b),
+                      )),
+              ],
+            );
+          },
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('Failed to load bookings: $e')),
+        ),
       ),
     );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  final String text;
+  const _SectionLabel(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(text,
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold));
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  final String text;
+  const _EmptyState({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(text, style: const TextStyle(color: AppColors.textMuted));
   }
 }
 
@@ -55,12 +86,69 @@ class _BookingTile extends StatelessWidget {
   final Booking booking;
   const _BookingTile({required this.booking});
 
+  ({Color color, IconData icon}) get _statusStyle {
+    switch (booking.status.toString().toLowerCase()) {
+      case 'confirmed':
+        return (color: AppColors.accent, icon: Icons.check_circle);
+      case 'cancelled':
+        return (color: Colors.redAccent, icon: Icons.cancel);
+      default: // pending
+        return (color: AppColors.textMuted, icon: Icons.schedule);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        title: Text(DateFormat.yMMMd().format(booking.date)),
-        subtitle: Text('${booking.timeSlot} · ${booking.status}'),
+    final status = _statusStyle;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: status.color.withOpacity(0.15),
+              shape: BoxShape.circle,
+            ),
+            child: FaIcon(FontAwesomeIcons.calendarCheck,
+                size: 16, color: status.color),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(DateFormat.yMMMd().format(booking.date),
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(booking.timeSlot,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: status.color.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              booking.status.toString(),
+              style: TextStyle(
+                color: status.color,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

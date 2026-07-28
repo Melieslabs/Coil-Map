@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../auth/data/auth_repository.dart';
 import '../data/salon_repository.dart';
 import '../../../widgets/floating_nav.dart';
+import '../../../widgets/animated_entry.dart';
 
 const categories = [
   'Locs',
@@ -16,11 +18,11 @@ const categories = [
 ];
 
 const _categoryIcons = {
-  'Locs': Icons.waves_rounded,
-  'Braids': Icons.grain_rounded,
-  'Twists': Icons.sync_rounded,
-  'Natural Cuts': Icons.content_cut_rounded,
-  'Wigs': Icons.face_retouching_natural_rounded,
+  'Locs': FontAwesomeIcons.water,
+  'Braids': FontAwesomeIcons.braille,
+  'Twists': FontAwesomeIcons.arrowsSpin,
+  'Natural Cuts': FontAwesomeIcons.scissors,
+  'Wigs': FontAwesomeIcons.crown,
 };
 
 class HomeScreen extends ConsumerWidget {
@@ -32,8 +34,9 @@ class HomeScreen extends ConsumerWidget {
     final user = ref.watch(currentAppUserProvider);
     final firstName = (user.valueOrNull?.fullName ?? '').split(' ').first;
 
-    return ConsumerScaffold(
-      currentIndex: 0,
+    // Consumers reach this screen through the tab shell (ConsumerShell),
+    // which already provides the floating nav — build a plain Scaffold here.
+    return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
           color: AppColors.accent,
@@ -41,7 +44,7 @@ class HomeScreen extends ConsumerWidget {
           onRefresh: () async =>
               ref.invalidate(salonSearchProvider(const SalonSearchParams())),
           child: ListView(
-            padding: EdgeInsets.fromLTRB(
+            padding: const EdgeInsets.fromLTRB(
                 16, 16, 16, kFloatingNavHeight + kFloatingNavBottomMargin + 24),
             children: [
               Text(
@@ -64,8 +67,9 @@ class HomeScreen extends ConsumerWidget {
                   ),
                   child: const Row(
                     children: [
-                      Icon(Icons.search, color: AppColors.textMuted),
-                      SizedBox(width: 8),
+                      FaIcon(FontAwesomeIcons.magnifyingGlass,
+                          color: AppColors.textMuted, size: 16),
+                      SizedBox(width: 10),
                       Text('Search salons near you',
                           style: TextStyle(color: AppColors.textMuted)),
                     ],
@@ -81,8 +85,7 @@ class HomeScreen extends ConsumerWidget {
                   separatorBuilder: (_, __) => const SizedBox(width: 12),
                   itemBuilder: (context, i) {
                     final label = categories[i];
-                    final icon =
-                        _categoryIcons[label] ?? Icons.content_cut_rounded;
+                    final icon = _categoryIcons[label] ?? FontAwesomeIcons.scissors;
                     return GestureDetector(
                       onTap: () => context.push('/search', extra: label),
                       child: Container(
@@ -95,7 +98,7 @@ class HomeScreen extends ConsumerWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(icon, color: AppColors.accent, size: 22),
+                            FaIcon(icon, color: AppColors.accent, size: 18),
                             const SizedBox(height: 6),
                             Text(label,
                                 textAlign: TextAlign.center,
@@ -131,8 +134,8 @@ class HomeScreen extends ConsumerWidget {
                         color: Colors.black12,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_forward_rounded,
-                          color: Colors.black),
+                      child: const FaIcon(FontAwesomeIcons.arrowRight,
+                          color: Colors.black, size: 16),
                     ),
                   ],
                 ),
@@ -153,8 +156,8 @@ class HomeScreen extends ConsumerWidget {
                       ),
                       child: const Column(
                         children: [
-                          Icon(Icons.storefront_outlined,
-                              color: AppColors.textMuted, size: 32),
+                          FaIcon(FontAwesomeIcons.store,
+                              color: AppColors.textMuted, size: 28),
                           SizedBox(height: 8),
                           Text('No published salons yet',
                               style: TextStyle(color: AppColors.textMuted)),
@@ -170,7 +173,9 @@ class HomeScreen extends ConsumerWidget {
                       separatorBuilder: (_, __) => const SizedBox(width: 12),
                       itemBuilder: (context, i) {
                         final s = salons[i];
-                        return GestureDetector(
+                        return AnimatedEntry(
+                          delay: Duration(milliseconds: 60 * i),
+                          child: GestureDetector(
                           onTap: () => context.push('/salon/${s.id}'),
                           child: Container(
                             width: 160,
@@ -199,10 +204,11 @@ class HomeScreen extends ConsumerWidget {
                                               : Container(
                                                   color: AppColors.background,
                                                   alignment: Alignment.center,
-                                                  child: const Icon(
-                                                      Icons.storefront_rounded,
+                                                  child: const FaIcon(
+                                                      FontAwesomeIcons.store,
                                                       color: AppColors
-                                                          .textMuted),
+                                                          .textMuted,
+                                                      size: 20),
                                                 ),
                                         ),
                                       ),
@@ -220,10 +226,11 @@ class HomeScreen extends ConsumerWidget {
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              const Icon(Icons.star_rounded,
+                                              const FaIcon(
+                                                  FontAwesomeIcons.solidStar,
                                                   color: AppColors.accent,
-                                                  size: 12),
-                                              const SizedBox(width: 2),
+                                                  size: 10),
+                                              const SizedBox(width: 3),
                                               Text('${s.rating}',
                                                   style: const TextStyle(
                                                       color: Colors.white,
@@ -243,9 +250,11 @@ class HomeScreen extends ConsumerWidget {
                                         fontWeight: FontWeight.w600)),
                                 Row(
                                   children: [
-                                    const Icon(Icons.location_on_rounded,
-                                        color: AppColors.textMuted, size: 12),
-                                    const SizedBox(width: 2),
+                                    const FaIcon(
+                                        FontAwesomeIcons.locationDot,
+                                        color: AppColors.textMuted,
+                                        size: 10),
+                                    const SizedBox(width: 3),
                                     Expanded(
                                       child: Text(s.locationLabel,
                                           maxLines: 1,
@@ -258,6 +267,7 @@ class HomeScreen extends ConsumerWidget {
                                 ),
                               ],
                             ),
+                          ),
                           ),
                         );
                       },

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -59,21 +60,62 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'A listing fee applies to publish and keep your salon visible in search.',
-              style: TextStyle(color: AppColors.textMuted),
-            ),
-            const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(AppRadius.card),
               ),
-              child: const Text(
-                'Dev mode: payment is skipped for now — this publishes '
-                'the listing immediately with no charge.',
-                style: TextStyle(color: AppColors.accent, fontSize: 13),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppColors.accent.withOpacity(0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const FaIcon(FontAwesomeIcons.store,
+                        color: AppColors.accent, size: 20),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    'Publish your listing',
+                    style:
+                        TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'A listing fee applies to publish and keep your salon '
+                    'visible in customer search.',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.accent.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(color: AppColors.accent.withOpacity(0.4)),
+              ),
+              child: const Row(
+                children: [
+                  FaIcon(FontAwesomeIcons.circleInfo,
+                      color: AppColors.accent, size: 16),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Dev mode: payment is skipped for now — this '
+                      'publishes the listing immediately with no charge.',
+                      style: TextStyle(color: AppColors.accent, fontSize: 13),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 24),

@@ -1,37 +1,74 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/theme/app_theme.dart';
 
-/// Height reserved for the floating nav bar's own content (not counting the
-/// bottom safe-area margin). Screens use this to pad scrollable content so
-/// the last item isn't hidden behind the floating bar.
 const double kFloatingNavHeight = 64;
 const double kFloatingNavBottomMargin = 20;
 
 class _NavItem {
-  final IconData icon;
-  final String path;
-  const _NavItem(this.icon, this.path);
+  final FaIconData icon;
+  const _NavItem(this.icon);
 }
 
 const _navItems = [
-  _NavItem(Icons.home_rounded, '/home'),
-  _NavItem(Icons.calendar_today_rounded, '/bookings'),
-  _NavItem(Icons.person_rounded, '/profile'),
+  _NavItem(FontAwesomeIcons.house),
+  _NavItem(FontAwesomeIcons.calendarDays),
+  _NavItem(FontAwesomeIcons.user),
 ];
 
-/// Floating rounded nav bar with a frosted-glass look — sits above the
-/// content with margin on all sides rather than docked to the screen edge.
-class ConsumerFloatingNav extends StatelessWidget {
+/// Shell wrapping the three consumer tab branches (Home, Bookings, Profile).
+/// Used as the `builder` for StatefulShellRoute.indexedStack — each branch
+/// keeps its own Navigator + state instead of being torn down and rebuilt
+/// on every tab tap, and switching tabs is an instant swap, not a
+/// push/pop transition.
+class ConsumerShell extends StatelessWidget {
+  final StatefulNavigationShell navigationShell;
+  const ConsumerShell({super.key, required this.navigationShell});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      extendBody: true,
+      body: Stack(
+        children: [
+          navigationShell,
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: kFloatingNavBottomMargin,
+            child: SafeArea(
+              top: false,
+              child: _FloatingNavBar(
+                currentIndex: navigationShell.currentIndex,
+                onTap: (i) => navigationShell.goBranch(
+                  i,
+                  // Only reset to the branch's initial location when
+                  // re-tapping the tab that's already active (e.g. pops
+                  // /profile/edit back to /profile). Switching tabs
+                  // preserves whatever state that branch was in.
+                  initialLocation: i == navigationShell.currentIndex,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FloatingNavBar extends StatelessWidget {
   final int currentIndex;
-  const ConsumerFloatingNav({super.key, required this.currentIndex});
+  final ValueChanged<int> onTap;
+  const _FloatingNavBar({required this.currentIndex, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
+      padding: const EdgeInsets.symmetric(horizontal: 40),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: BackdropFilter(
@@ -57,10 +94,7 @@ class ConsumerFloatingNav extends StatelessWidget {
                   _NavIcon(
                     icon: _navItems[i].icon,
                     selected: i == currentIndex,
-                    onTap: () {
-                      if (i == currentIndex) return;
-                      context.go(_navItems[i].path);
-                    },
+                    onTap: () => onTap(i),
                   ),
               ],
             ),
@@ -72,7 +106,7 @@ class ConsumerFloatingNav extends StatelessWidget {
 }
 
 class _NavIcon extends StatelessWidget {
-  final IconData icon;
+  final FaIconData icon;
   final bool selected;
   final VoidCallback onTap;
   const _NavIcon(
@@ -87,53 +121,16 @@ class _NavIcon extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         width: 44,
         height: 44,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: selected ? AppColors.accent : Colors.transparent,
         ),
-        child: Icon(
+        child: FaIcon(
           icon,
           color: selected ? Colors.black : AppColors.textMuted,
-          size: 22,
+          size: 18,
         ),
-      ),
-    );
-  }
-}
-
-/// Scaffold wrapper for the three consumer tab roots (Home, Bookings,
-/// Profile). Puts [body] and the floating nav in a Stack so the nav floats
-/// over content instead of docking to the bottom edge.
-class ConsumerScaffold extends StatelessWidget {
-  final PreferredSizeWidget? appBar;
-  final Widget body;
-  final int currentIndex;
-
-  const ConsumerScaffold({
-    super.key,
-    this.appBar,
-    required this.body,
-    required this.currentIndex,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: appBar,
-      extendBody: true,
-      body: Stack(
-        children: [
-          body,
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: kFloatingNavBottomMargin,
-            child: SafeArea(
-              top: false,
-              child: ConsumerFloatingNav(currentIndex: currentIndex),
-            ),
-          ),
-        ],
       ),
     );
   }

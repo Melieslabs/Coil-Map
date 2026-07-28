@@ -7,6 +7,7 @@ import '../../../core/supabase/supabase_client_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../bookings/data/booking_repository.dart';
 import '../../salons/data/salon_repository.dart' show salonServicesProvider;
+import '../../../widgets/animated_entry.dart';
 
 /// Fetches the current stylist's own salon row (owner_id = auth.uid()),
 /// or null if they haven't created a listing yet.
@@ -36,7 +37,7 @@ class StylistDashboardScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.person_outline),
             tooltip: 'Profile',
-            onPressed: () => context.push('/profile'),
+            onPressed: () => context.push('/stylist/profile'),
           ),
         ],
       ),
@@ -129,21 +130,25 @@ class StylistDashboardScreen extends ConsumerWidget {
                         }) ??
                         const {};
                     return Column(
-                      children: list
-                          .map((b) => _BookingCard(
-                                serviceName:
-                                    serviceNames[b.serviceId] ?? 'Service',
-                                date: b.date,
-                                timeSlot: b.timeSlot,
-                                status: b.status,
-                                onAccept: () => ref
-                                    .read(bookingRepositoryProvider)
-                                    .updateStatus(b.id, 'confirmed'),
-                                onDecline: () => ref
-                                    .read(bookingRepositoryProvider)
-                                    .updateStatus(b.id, 'cancelled'),
-                              ))
-                          .toList(),
+                      children: [
+                        for (var i = 0; i < list.length; i++)
+                          AnimatedEntry(
+                            delay: Duration(milliseconds: 50 * (i > 8 ? 8 : i)),
+                            child: _BookingCard(
+                              serviceName:
+                                  serviceNames[list[i].serviceId] ?? 'Service',
+                              date: list[i].date,
+                              timeSlot: list[i].timeSlot,
+                              status: list[i].status,
+                              onAccept: () => ref
+                                  .read(bookingRepositoryProvider)
+                                  .updateStatus(list[i].id, 'confirmed'),
+                              onDecline: () => ref
+                                  .read(bookingRepositoryProvider)
+                                  .updateStatus(list[i].id, 'cancelled'),
+                            ),
+                          ),
+                      ],
                     );
                   },
                   loading: () =>

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../widgets/animated_entry.dart';
 import '../data/auth_repository.dart';
 import '../domain/app_user.dart';
 
@@ -19,6 +21,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   final _passwordCtrl = TextEditingController();
   UserRole _role = UserRole.consumer;
   bool _loading = false;
+  bool _obscurePassword = true;
   String? _error;
 
   Future<void> _submit() async {
@@ -59,57 +62,100 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            TextField(
-              controller: _nameCtrl,
-              decoration: const InputDecoration(hintText: 'Full name'),
+            AnimatedEntry(
+              child: _LabeledField(
+                label: 'Full name',
+                hint: 'Enter your full name',
+                controller: _nameCtrl,
+                icon: FontAwesomeIcons.user,
+              ),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(hintText: 'Email'),
+            const SizedBox(height: 16),
+            AnimatedEntry(
+              delay: const Duration(milliseconds: 70),
+              child: _LabeledField(
+                label: 'Email',
+                hint: 'Enter your email address',
+                controller: _emailCtrl,
+                icon: FontAwesomeIcons.envelope,
+                keyboardType: TextInputType.emailAddress,
+              ),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _passwordCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(hintText: 'Password'),
-            ),
-            const SizedBox(height: 20),
-            const Text('I am a...', style: TextStyle(color: AppColors.textMuted)),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _RoleTile(
-                    label: 'Consumer',
-                    selected: _role == UserRole.consumer,
-                    onTap: () => setState(() => _role = UserRole.consumer),
+            const SizedBox(height: 16),
+            AnimatedEntry(
+              delay: const Duration(milliseconds: 140),
+              child: _LabeledField(
+                label: 'Password',
+                hint: 'Enter your password',
+                controller: _passwordCtrl,
+                icon: FontAwesomeIcons.lock,
+                obscureText: _obscurePassword,
+                suffixIcon: IconButton(
+                  icon: FaIcon(
+                    _obscurePassword
+                        ? FontAwesomeIcons.eye
+                        : FontAwesomeIcons.eyeSlash,
+                    size: 16,
+                    color: AppColors.textMuted,
                   ),
+                  onPressed: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _RoleTile(
-                    label: 'Stylist',
-                    selected: _role == UserRole.stylist,
-                    onTap: () => setState(() => _role = UserRole.stylist),
+              ),
+            ),
+            const SizedBox(height: 24),
+            AnimatedEntry(
+              delay: const Duration(milliseconds: 210),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('I am a...',
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textMuted)),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _RoleTile(
+                          label: 'Consumer',
+                          icon: FontAwesomeIcons.magnifyingGlass,
+                          selected: _role == UserRole.consumer,
+                          onTap: () =>
+                              setState(() => _role = UserRole.consumer),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _RoleTile(
+                          label: 'Stylist',
+                          icon: FontAwesomeIcons.scissors,
+                          selected: _role == UserRole.stylist,
+                          onTap: () => setState(() => _role = UserRole.stylist),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             if (_error != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               Text(_error!, style: const TextStyle(color: Colors.redAccent)),
             ],
             const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: _loading ? null : _submit,
-              child: _loading
-                  ? const SizedBox(
-                      height: 18,
-                      width: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Create account'),
+            AnimatedEntry(
+              delay: const Duration(milliseconds: 270),
+              child: ElevatedButton(
+                onPressed: _loading ? null : _submit,
+                child: _loading
+                    ? const SizedBox(
+                        height: 18,
+                        width: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Text('Create account'),
+              ),
             ),
           ],
         ),
@@ -118,32 +164,96 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   }
 }
 
+class _LabeledField extends StatelessWidget {
+  final String label;
+  final String hint;
+  final TextEditingController controller;
+  final FaIconData icon;
+  final bool obscureText;
+  final TextInputType? keyboardType;
+  final Widget? suffixIcon;
+
+  const _LabeledField({
+    required this.label,
+    required this.hint,
+    required this.controller,
+    required this.icon,
+    this.obscureText = false,
+    this.keyboardType,
+    this.suffixIcon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textMuted)),
+        const SizedBox(height: 6),
+        TextField(
+          controller: controller,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          style: const TextStyle(color: AppColors.textPrimary),
+          decoration: InputDecoration(
+            hintText: hint,
+            prefixIcon: Padding(
+              padding: const EdgeInsets.all(14),
+              child: FaIcon(icon, size: 16, color: AppColors.textMuted),
+            ),
+            suffixIcon: suffixIcon,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _RoleTile extends StatelessWidget {
   final String label;
+  final FaIconData icon;
   final bool selected;
   final VoidCallback onTap;
 
-  const _RoleTile(
-      {required this.label, required this.selected, required this.onTap});
+  const _RoleTile({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(AppRadius.card),
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? AppColors.accent : AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.black : AppColors.textPrimary,
-            fontWeight: FontWeight.w600,
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FaIcon(icon,
+                size: 16,
+                color: selected ? Colors.black : AppColors.textPrimary),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: selected ? Colors.black : AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
     );

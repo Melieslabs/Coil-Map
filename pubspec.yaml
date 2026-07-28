@@ -1,7 +1,7 @@
 name: coilmap
 description: Directory and booking app for afro-textured hair salons.
 publish_to: 'none'
-version: 0.1.0
+version: 0.1.2+1
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -13,21 +13,17 @@ dependencies:
   go_router: ^14.2.0
   supabase_flutter: ^2.5.6
   table_calendar: ^3.1.2
-  # flutter_stripe: not added yet — payment_screen.dart is stubbed pending
-  # the Supabase Edge Function. Add this back when you wire up
-  # Stripe.instance.confirmPayment(); its stripe_android dependency
-  # currently triggers a KGP build warning (unresolved upstream as of
-  # July 2026 — see flutter-stripe/flutter_stripe on GitHub) that's not
-  # worth carrying until the feature is real.
   image_picker: ^1.1.2
   intl: ^0.19.0
   cached_network_image: ^3.3.1
   url_launcher: ^6.3.0
+  font_awesome_flutter: ^11.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
 
 flutter:
   uses-material-design: true
@@ -37,3 +33,13 @@ flutter:
   # pubspec.yaml gets rewritten wholesale later.
   assets:
     - shorebird.yaml
+    - assets/icons/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/hair-brushes.png"
+  min_sdk_android: 21
+  # Optional but recommended — avoids white letterbox on some Android launchers
+  adaptive_icon_background: "#0D0D0D"
+  adaptive_icon_foreground: "assets/icons/hair-brushes.png"

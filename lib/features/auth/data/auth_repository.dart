@@ -29,7 +29,7 @@ class AuthRepository {
     final res = await _client.auth.signUp(email: email, password: password);
     final userId = res.user?.id;
     if (userId == null) {
-      throw AuthException('Signup did not return a user id.');
+      throw const AuthException('Signup did not return a user id.');
     }
     // Profile row insert — matches the RLS "users insert own" policy.
     await _client.from('users').insert({
@@ -54,5 +54,13 @@ class AuthRepository {
         await _client.from('users').select().eq('id', userId).maybeSingle();
     if (row == null) return null;
     return AppUser.fromMap(row);
+  }
+
+  Future<void> updateFullName(String fullName) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      throw const AuthException('Not signed in.');
+    }
+    await _client.from('users').update({'full_name': fullName}).eq('id', userId);
   }
 }
