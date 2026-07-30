@@ -14,16 +14,11 @@ class _NavItem {
 }
 
 const _navItems = [
-  _NavItem(FontAwesomeIcons.house),
-  _NavItem(FontAwesomeIcons.calendarDays),
+  _NavItem(FontAwesomeIcons.houseChimney),
+  _NavItem(FontAwesomeIcons.calendar),
   _NavItem(FontAwesomeIcons.user),
 ];
 
-/// Shell wrapping the three consumer tab branches (Home, Bookings, Profile).
-/// Used as the `builder` for StatefulShellRoute.indexedStack — each branch
-/// keeps its own Navigator + state instead of being torn down and rebuilt
-/// on every tab tap, and switching tabs is an instant swap, not a
-/// push/pop transition.
 class ConsumerShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   const ConsumerShell({super.key, required this.navigationShell});
@@ -45,10 +40,6 @@ class ConsumerShell extends StatelessWidget {
                 currentIndex: navigationShell.currentIndex,
                 onTap: (i) => navigationShell.goBranch(
                   i,
-                  // Only reset to the branch's initial location when
-                  // re-tapping the tab that's already active (e.g. pops
-                  // /profile/edit back to /profile). Switching tabs
-                  // preserves whatever state that branch was in.
                   initialLocation: i == navigationShell.currentIndex,
                 ),
               ),

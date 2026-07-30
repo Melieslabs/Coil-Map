@@ -8,6 +8,7 @@ import '../data/booking_repository.dart';
 import '../domain/booking.dart';
 import '../../../widgets/floating_nav.dart';
 import '../../../widgets/animated_entry.dart';
+import '../../../widgets/skeleton.dart';
 
 class MyBookingsScreen extends ConsumerWidget {
   const MyBookingsScreen({super.key});
@@ -20,16 +21,17 @@ class MyBookingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('My Bookings')),
       body: RefreshIndicator(
-        onRefresh: () async =>
-              ref.invalidate(myBookingsProvider),
+        color: AppColors.accent,
+        backgroundColor: AppColors.surface,
+        onRefresh: () async => ref.invalidate(myBookingsProvider),
         child: bookings.when(
           data: (list) {
             final upcoming = list.where((b) => !b.date.isBefore(now)).toList();
             final past = list.where((b) => b.date.isBefore(now)).toList();
             var i = 0;
             return ListView(
-              padding: const EdgeInsets.fromLTRB(
-                  16, 16, 16, kFloatingNavHeight + kFloatingNavBottomMargin + 24),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16,
+                  kFloatingNavHeight + kFloatingNavBottomMargin + 24),
               children: [
                 const _SectionLabel('Upcoming'),
                 const SizedBox(height: 10),
@@ -53,7 +55,14 @@ class MyBookingsScreen extends ConsumerWidget {
               ],
             );
           },
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => Skeleton(
+            child: ListView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16,
+                  kFloatingNavHeight + kFloatingNavBottomMargin + 24),
+              itemCount: 4,
+              itemBuilder: (_, __) => const _SkeletonBookingTile(),
+            ),
+          ),
           error: (e, _) => Center(child: Text('Failed to load bookings: $e')),
         ),
       ),
@@ -79,6 +88,39 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(text, style: const TextStyle(color: AppColors.textMuted));
+  }
+}
+
+class _SkeletonBookingTile extends StatelessWidget {
+  const _SkeletonBookingTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: const Row(
+        children: [
+          SkeletonBox(width: 44, height: 44, radius: 22),
+          SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(width: 120, height: 14),
+                SizedBox(height: 6),
+                SkeletonBox(width: 80, height: 12),
+              ],
+            ),
+          ),
+          SkeletonBox(width: 60, height: 22, radius: 12),
+        ],
+      ),
+    );
   }
 }
 
@@ -129,7 +171,8 @@ class _BookingTile extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text(booking.timeSlot,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                    style: const TextStyle(
+                        color: AppColors.textMuted, fontSize: 13)),
               ],
             ),
           ),

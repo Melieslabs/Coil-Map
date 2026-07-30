@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../auth/data/auth_repository.dart';
 import '../../auth/domain/app_user.dart';
 import '../../../widgets/floating_nav.dart';
+import '../../../widgets/skeleton.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -19,12 +20,17 @@ class ProfileScreen extends ConsumerWidget {
 
     final body = user.when(
       data: (u) => ListView(
-        padding: EdgeInsets.fromLTRB(16, 16, 16,
-            isConsumer ? kFloatingNavHeight + kFloatingNavBottomMargin + 24 : 16),
+        padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            isConsumer
+                ? kFloatingNavHeight + kFloatingNavBottomMargin + 24
+                : 16),
         children: [
           _ProfileHeader(user: u),
           const SizedBox(height: 24),
-          _SectionLabel('Quick actions'),
+          const _SectionLabel('Quick actions'),
           const SizedBox(height: 8),
           if (isConsumer)
             _ActionTile(
@@ -39,13 +45,13 @@ class ProfileScreen extends ConsumerWidget {
               onTap: () => context.go('/stylist'),
             ),
           const SizedBox(height: 24),
-          _SectionLabel('Settings'),
+          const _SectionLabel('Settings'),
           const SizedBox(height: 8),
           _ActionTile(
             icon: FontAwesomeIcons.userPen,
             label: 'Edit Profile',
-            onTap: () => context.push(
-                isConsumer ? '/profile/edit' : '/stylist/profile/edit'),
+            onTap: () => context
+                .push(isConsumer ? '/profile/edit' : '/stylist/profile/edit'),
           ),
           _ActionTile(
             icon: FontAwesomeIcons.bell,
@@ -73,14 +79,53 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ],
       ),
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          Skeleton(
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.card),
+              ),
+              child: const Row(
+                children: [
+                  SkeletonBox(width: 64, height: 64, radius: 32),
+                  SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SkeletonBox(width: 120, height: 16),
+                        SizedBox(height: 8),
+                        SkeletonBox(width: 160, height: 12),
+                        SizedBox(height: 10),
+                        SkeletonBox(width: 70, height: 18, radius: 12),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Skeleton(
+            child: Column(
+              children: List.generate(
+                3,
+                (_) => const Padding(
+                  padding: EdgeInsets.only(bottom: 8),
+                  child: SkeletonBox(height: 52, radius: AppRadius.card),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       error: (e, _) => Center(child: Text('$e')),
     );
-
-    // Consumers reach this screen through the tab shell (ConsumerShell),
-    // which already provides the floating nav — no need to build it here.
-    // Stylists reach this screen via a plain icon button in their
-    // dashboard's app bar instead, same Scaffold either way now.
     return Scaffold(appBar: appBar, body: body);
   }
 }
@@ -94,7 +139,13 @@ class _ProfileHeader extends StatelessWidget {
     final name = user?.fullName ?? 'Unknown';
     final initials = name.trim().isEmpty
         ? '?'
-        : name.trim().split(RegExp(r'\s+')).take(2).map((w) => w[0]).join().toUpperCase();
+        : name
+            .trim()
+            .split(RegExp(r'\s+'))
+            .take(2)
+            .map((w) => w[0])
+            .join()
+            .toUpperCase();
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -122,13 +173,16 @@ class _ProfileHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(name,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 2),
                 Text(user?.email ?? '',
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                    style: const TextStyle(
+                        color: AppColors.textMuted, fontSize: 13)),
                 const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: AppColors.accent.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(12),
@@ -203,7 +257,8 @@ class _ActionTile extends StatelessWidget {
                 ),
                 if (trailingText != null)
                   Text(trailingText!,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                      style: const TextStyle(
+                          color: AppColors.textMuted, fontSize: 12)),
                 const SizedBox(width: 6),
                 const FaIcon(FontAwesomeIcons.chevronRight,
                     size: 12, color: AppColors.textMuted),

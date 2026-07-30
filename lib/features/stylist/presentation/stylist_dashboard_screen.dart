@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../bookings/data/booking_repository.dart';
 import '../../salons/data/salon_repository.dart' show salonServicesProvider;
 import '../../../widgets/animated_entry.dart';
+import '../../../widgets/skeleton.dart';
 
 /// Fetches the current stylist's own salon row (owner_id = auth.uid()),
 /// or null if they haven't created a listing yet.
@@ -107,10 +108,20 @@ class StylistDashboardScreen extends ConsumerWidget {
                       ],
                     );
                   },
-                  loading: () => const SizedBox(
-                      height: 72,
-                      child: Center(
-                          child: CircularProgressIndicator(strokeWidth: 2))),
+                  loading: () => Skeleton(
+                    child: Row(
+                      children: List.generate(
+                        3,
+                        (i) => Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(right: i < 2 ? 12 : 0),
+                            child: const SkeletonBox(
+                                height: 72, radius: AppRadius.card),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                   error: (e, _) => const SizedBox.shrink(),
                 ),
                 const SizedBox(height: 24),
@@ -151,8 +162,18 @@ class StylistDashboardScreen extends ConsumerWidget {
                       ],
                     );
                   },
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
+                  loading: () => Skeleton(
+                    child: Column(
+                      children: List.generate(
+                        3,
+                        (_) => const Padding(
+                          padding: EdgeInsets.only(bottom: 12),
+                          child:
+                              SkeletonBox(height: 76, radius: AppRadius.card),
+                        ),
+                      ),
+                    ),
+                  ),
                   error: (e, _) => Text('$e',
                       style: const TextStyle(color: Colors.redAccent)),
                 ),
@@ -160,7 +181,41 @@ class StylistDashboardScreen extends ConsumerWidget {
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => ListView(
+          padding: const EdgeInsets.all(16),
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            const Skeleton(
+              child: SkeletonBox(height: 160, radius: AppRadius.card),
+            ),
+            const SizedBox(height: 20),
+            Skeleton(
+              child: Row(
+                children: List.generate(
+                  3,
+                  (i) => Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: i < 2 ? 12 : 0),
+                      child: const SkeletonBox(height: 76, radius: AppRadius.card),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Skeleton(
+              child: Column(
+                children: List.generate(
+                  3,
+                  (_) => const Padding(
+                    padding: EdgeInsets.only(bottom: 12),
+                    child: SkeletonBox(height: 76, radius: AppRadius.card),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
         error: (e, _) => Center(child: Text('Failed to load dashboard: $e')),
       ),
     );
@@ -270,10 +325,11 @@ class _StatusChip extends StatelessWidget {
       'pending_payment' => ('Pending payment', AppColors.accent),
       _ => ('Draft', AppColors.textMuted),
     };
+    
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.18),
+        color: color.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withOpacity(0.6)),
       ),
