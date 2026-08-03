@@ -1,3 +1,4 @@
+import 'package:coilmap/features/salons/presentation/splash_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,36 +23,37 @@ final _homeNavKey = GlobalKey<NavigatorState>(debugLabel: 'homeBranch');
 final _bookingsNavKey = GlobalKey<NavigatorState>(debugLabel: 'bookingsBranch');
 final _profileNavKey = GlobalKey<NavigatorState>(debugLabel: 'profileBranch');
 
-// NOTE: rebuilding a Provider<GoRouter> on every auth change recreates the
-// router and can drop navigation state. Fine for v1 (auth changes are rare:
-// login/logout/signup). If this becomes noticeable, switch to GoRouter's
-// `refreshListenable` fed by a ChangeNotifier wrapping authStateProvider,
-// instead of rebuilding the whole router object.
 final routerProvider = Provider<GoRouter>((ref) {
   final appUserAsync = ref.watch(currentAppUserProvider);
 
   return GoRouter(
-    initialLocation: '/login',
+    initialLocation: '/splash',
     redirect: (context, state) {
       final loggingIn = state.matchedLocation == '/login' ||
           state.matchedLocation == '/signup';
+      final onSplash = state.matchedLocation == '/splash';
+
+      if (appUserAsync.isLoading) {
+        return onSplash ? null : '/splash';
+      }
+
       final signedIn = appUserAsync.valueOrNull != null;
 
-      if (!signedIn && !loggingIn) return '/login';
-      if (signedIn && loggingIn) {
-        final role = appUserAsync.value!.role;
-        return role == UserRole.stylist ? '/stylist' : '/home';
+      if (!signedIn) {
+        return loggingIn ? null : '/login';
       }
-      return null;
+
+      // Signed in — never leave a signed-in user sitting on splash or
+      // the login/signup screens.
+      final role = appUserAsync.value!.role;
+      final target = role == UserRole.stylist ? '/stylist' : '/home';
+      return (loggingIn || onSplash) ? target : null;
     },
     routes: [
+      GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/signup', builder: (_, __) => const SignupScreen()),
 
-      // Consumer tab bar (Home / Bookings / Profile). Each branch keeps its
-      // own Navigator, so switching tabs preserves that tab's state instead
-      // of tearing it down, and never plays a push/pop transition between
-      // tabs — this is what fixes the "tap Home = push, not pop" bug.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             ConsumerShell(navigationShell: navigationShell),
@@ -88,8 +90,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
-      // Everything below is outside the tab shell — pushed full-screen on
-      // top of whichever tab was active, no floating nav shown.
       GoRoute(
         path: '/search',
         builder: (context, state) =>
