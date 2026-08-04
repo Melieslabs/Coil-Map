@@ -9,6 +9,7 @@ import '../data/salon_repository.dart';
 import '../../../widgets/floating_nav.dart';
 import '../../../widgets/animated_entry.dart';
 import '../../../widgets/skeleton.dart';
+import '../../../widgets/glass_reveal_header.dart';
 
 const categories = [
   'Locs',
@@ -113,6 +114,7 @@ class _SalonCard extends StatelessWidget {
     );
   }
 }
+
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -122,49 +124,51 @@ class HomeScreen extends ConsumerWidget {
     final user = ref.watch(currentAppUserProvider);
     final firstName = (user.valueOrNull?.fullName ?? '').split(' ').first;
 
-    // Consumers reach this screen through the tab shell (ConsumerShell),
-    // which already provides the floating nav — build a plain Scaffold here.
     return Scaffold(
-      body: SafeArea(
-        child: RefreshIndicator(
+      body: GlassRevealHeader(
+        headerHeight: 150,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              firstName.isEmpty ? 'Welcome back' : 'Hey, $firstName 👋',
+              style:
+                  const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            const Text('Find a stylist who gets your hair.',
+                style: TextStyle(color: AppColors.textMuted)),
+          ],
+        ),
+        searchBar: GestureDetector(
+          onTap: () => context.push('/search'),
+          child: Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+            ),
+            child: const Row(
+              children: [
+                FaIcon(FontAwesomeIcons.magnifyingGlass,
+                    color: AppColors.textMuted, size: 16),
+                SizedBox(width: 10),
+                Text('Search salons near you',
+                    style: TextStyle(color: AppColors.textMuted)),
+              ],
+            ),
+          ),
+        ),
+        body: RefreshIndicator(
           color: AppColors.accent,
           backgroundColor: AppColors.surface,
           onRefresh: () async =>
               ref.invalidate(salonSearchProvider(const SalonSearchParams())),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-                16, 16, 16, kFloatingNavHeight + kFloatingNavBottomMargin + 24),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16,
+                kFloatingNavHeight + kFloatingNavBottomMargin + 24),
             children: [
-              Text(
-                firstName.isEmpty ? 'Welcome back' : 'Hey, $firstName 👋',
-                style: const TextStyle(
-                    fontSize: 22, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              const Text('Find a stylist who gets your hair.',
-                  style: TextStyle(color: AppColors.textMuted)),
-              const SizedBox(height: 20),
-              GestureDetector(
-                onTap: () => context.push('/search'),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                  ),
-                  child: const Row(
-                    children: [
-                      FaIcon(FontAwesomeIcons.magnifyingGlass,
-                          color: AppColors.textMuted, size: 16),
-                      SizedBox(width: 10),
-                      Text('Search salons near you',
-                          style: TextStyle(color: AppColors.textMuted)),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
               SizedBox(
                 height: 76,
                 child: ListView.separated(
@@ -173,7 +177,8 @@ class HomeScreen extends ConsumerWidget {
                   separatorBuilder: (_, __) => const SizedBox(width: 12),
                   itemBuilder: (context, i) {
                     final label = categories[i];
-                    final icon = _categoryIcons[label] ?? FontAwesomeIcons.scissors;
+                    final icon =
+                        _categoryIcons[label] ?? FontAwesomeIcons.scissors;
                     return GestureDetector(
                       onTap: () => context.push('/search', extra: label),
                       child: Container(
@@ -261,7 +266,8 @@ class HomeScreen extends ConsumerWidget {
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: salons.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: 12),
                           itemBuilder: (context, i) {
                             final s = salons[i];
                             return AnimatedEntry(
